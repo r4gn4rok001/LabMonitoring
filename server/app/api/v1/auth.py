@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import verify_password, get_password_hash, create_access_token
+from app.core.security import verify_password, create_access_token
 from app.models.models import AdminAccount
 from app.schemas.schemas import AdminLoginRequest, AdminLoginResponse
 
@@ -11,24 +11,10 @@ router = APIRouter()
 @router.post("/login", response_model=AdminLoginResponse)
 def admin_login(payload: AdminLoginRequest, db: Session = Depends(get_db)):
     """
-    Authenticates an administrator or lab technician to access the Web Admin Dashboard.
+    Authenticates an administrator or lab staff account for dashboard access.
+    NO silent account creation or hardcoded passwords allowed.
     """
     admin = db.query(AdminAccount).filter(AdminAccount.username == payload.username).first()
-    
-    # Auto-seed default superadmin account on first login attempt if empty
-    if not admin and payload.username == "admin" and payload.password == "admin123":
-        admin_count = db.query(AdminAccount).count()
-        if admin_count == 0:
-            admin = AdminAccount(
-                username="admin",
-                email="admin@labmonitoring.local",
-                password_hash=get_password_hash("admin123"),
-                role="admin",
-                is_active=True
-            )
-            db.add(admin)
-            db.commit()
-            db.refresh(admin)
 
     if not admin or not verify_password(payload.password, admin.password_hash):
         raise HTTPException(
@@ -42,7 +28,7 @@ def admin_login(payload: AdminLoginRequest, db: Session = Depends(get_db)):
             detail="Admin account is disabled."
         )
 
-    access_token = create_access_token(subject=admin.username)
+    access_token = create_access_token(subject=admin.username, role=admin.role)
 
     return AdminLoginResponse(
         access_token=access_token,

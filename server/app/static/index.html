@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +11,6 @@
         :root {
             --bg-primary: #0f172a;
             --bg-card: rgba(30, 41, 59, 0.7);
-            --bg-card-hover: rgba(51, 65, 85, 0.8);
             --accent-blue: #38bdf8;
             --accent-green: #22c55e;
             --accent-amber: #f59e0b;
@@ -23,16 +21,11 @@
             --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', sans-serif;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
 
         body {
             background-color: var(--bg-primary);
-            background-image:
+            background-image: 
                 radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
                 radial-gradient(at 100% 100%, rgba(34, 197, 94, 0.1) 0px, transparent 50%);
             color: var(--text-primary);
@@ -49,333 +42,139 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
         }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
         .brand-icon {
-            width: 36px;
-            height: 36px;
+            width: 36px; height: 36px;
             background: linear-gradient(135deg, var(--accent-blue), #0284c7);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 1.2rem;
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1.2rem; box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
         }
+        .brand-title { font-size: 1.25rem; font-weight: 700; }
 
-        .brand-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 1rem;
+        .user-meta { display: flex; align-items: center; gap: 1rem; }
+        .role-badge {
+            font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem;
+            border-radius: 20px; text-transform: uppercase; background: rgba(56, 189, 248, 0.2); color: var(--accent-blue);
         }
 
         .nav-btn {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-weight: 500;
+            background: transparent; border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;
+            transition: all 0.2s ease; font-weight: 500;
         }
+        .nav-btn:hover { background: rgba(56, 189, 248, 0.15); border-color: var(--accent-blue); }
 
-        .nav-btn:hover,
-        .nav-btn.active {
-            background: rgba(56, 189, 248, 0.15);
-            border-color: var(--accent-blue);
-            color: var(--accent-blue);
-        }
+        main { flex: 1; padding: 2rem; max-width: 1400px; margin: 0 auto; width: 100%; }
 
-        main {
-            flex: 1;
-            padding: 2rem;
-            max-width: 1400px;
-            margin: 0 auto;
-            width: 100%;
+        /* Login Screen */
+        .login-wrapper {
+            display: flex; justify-content: center; align-items: center; flex: 1; padding: 2rem;
         }
+        .login-card {
+            background: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--border-color);
+            border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 420px; box-shadow: var(--glass-shadow);
+        }
+        .login-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; text-align: center; }
+        .login-sub { color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem; text-align: center; }
 
         /* Stats Grid */
         .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;
         }
-
         .stat-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 1.5rem;
-            box-shadow: var(--glass-shadow);
-            transition: transform 0.2s ease, border-color 0.2s ease;
+            background: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--border-color);
+            border-radius: 16px; padding: 1.5rem; box-shadow: var(--glass-shadow);
         }
-
-        .stat-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(56, 189, 248, 0.4);
-        }
-
-        .stat-label {
-            color: var(--text-muted);
-            font-size: 0.875rem;
-            font-weight: 500;
-            margin-bottom: 0.5rem;
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-        }
-
-        .stat-card.green .stat-value {
-            color: var(--accent-green);
-        }
-
-        .stat-card.blue .stat-value {
-            color: var(--accent-blue);
-        }
-
-        .stat-card.amber .stat-value {
-            color: var(--accent-amber);
-        }
-
-        /* Content Sections */
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .section-title {
-            font-size: 1.25rem;
-            font-weight: 600;
-        }
+        .stat-label { color: var(--text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; }
+        .stat-value { font-size: 2rem; font-weight: 700; }
+        .stat-card.green .stat-value { color: var(--accent-green); }
+        .stat-card.blue .stat-value { color: var(--accent-blue); }
 
         /* Computer Grid */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .section-title { font-size: 1.25rem; font-weight: 600; }
+
         .computer-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2.5rem;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;
         }
-
         .pc-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 1.25rem;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.2s ease;
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.25rem;
+            position: relative; overflow: hidden;
         }
+        .pc-card.status-online { border-left: 4px solid var(--accent-blue); }
+        .pc-card.status-in_session { border-left: 4px solid var(--accent-green); }
+        .pc-card.status-offline { border-left: 4px solid var(--accent-red); }
 
-        .pc-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 4px;
-            height: 100%;
-        }
-
-        .pc-card.status-online::before {
-            background-color: var(--accent-blue);
-        }
-
-        .pc-card.status-in_session::before {
-            background-color: var(--accent-green);
-        }
-
-        .pc-card.status-offline::before {
-            background-color: var(--accent-red);
-        }
-
-        .pc-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.75rem;
-        }
-
-        .pc-name {
-            font-weight: 700;
-            font-size: 1.1rem;
-        }
-
-        .badge {
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 0.25rem 0.6rem;
-            border-radius: 20px;
-            text-transform: uppercase;
-        }
-
-        .badge-online {
-            background: rgba(56, 189, 248, 0.2);
-            color: var(--accent-blue);
-        }
-
-        .badge-in_session {
-            background: rgba(34, 197, 94, 0.2);
-            color: var(--accent-green);
-        }
-
-        .badge-offline {
-            background: rgba(239, 68, 68, 0.2);
-            color: var(--accent-red);
-        }
-
-        .pc-body {
-            font-size: 0.875rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
-        .student-info {
-            margin-top: 0.75rem;
-            padding-top: 0.75rem;
-            border-top: 1px dashed var(--border-color);
-            color: var(--text-primary);
-        }
+        .pc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+        .pc-name { font-weight: 700; font-size: 1.1rem; }
+        .badge { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 20px; }
 
         .btn-danger {
-            background: rgba(239, 68, 68, 0.2);
-            color: var(--accent-red);
-            border: 1px solid rgba(239, 68, 68, 0.4);
-            padding: 0.4rem 0.8rem;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            margin-top: 0.75rem;
-            width: 100%;
-            font-weight: 600;
-            transition: all 0.2s ease;
+            background: rgba(239, 68, 68, 0.2); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; margin-top: 0.75rem; width: 100%; font-weight: 600;
         }
+        .btn-danger:hover { background: var(--accent-red); color: white; }
 
-        .btn-danger:hover {
-            background: var(--accent-red);
-            color: white;
-        }
-
-        /* Modal & Form Styles */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(5px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 200;
-        }
-
-        .modal-card {
-            background: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 2rem;
-            width: 90%;
-            max-width: 500px;
-            box-shadow: var(--glass-shadow);
-        }
-
-        .modal-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-
-        .form-group {
-            margin-bottom: 1.25rem;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 0.875rem;
-            color: var(--text-muted);
-            margin-bottom: 0.4rem;
-        }
-
+        /* Form Controls */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label { display: block; font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.4rem; }
         .form-input {
-            width: 100%;
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.65rem 0.85rem;
-            color: var(--text-primary);
-            font-size: 0.95rem;
+            width: 100%; background: rgba(30, 41, 59, 0.8); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 0.65rem 0.85rem; color: var(--text-primary); font-size: 0.95rem;
         }
 
-        .form-input:focus {
-            outline: none;
-            border-color: var(--accent-blue);
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 200;
         }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.75rem;
-            margin-top: 1.5rem;
+        .modal-card {
+            background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 16px;
+            padding: 2rem; width: 90%; max-width: 500px; box-shadow: var(--glass-shadow);
         }
-
-        .btn-secondary {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            background: var(--accent-blue);
-            border: none;
-            color: #0f172a;
-            font-weight: 600;
-            padding: 0.5rem 1.25rem;
-            border-radius: 8px;
-            cursor: pointer;
-        }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; }
+        .btn-primary { background: var(--accent-blue); border: none; color: #0f172a; font-weight: 600; padding: 0.5rem 1.25rem; border-radius: 8px; cursor: pointer; }
+        .btn-secondary { background: transparent; border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
     </style>
 </head>
-
 <body>
 
     <header>
         <div class="brand">
             <div class="brand-icon">🖥️</div>
-            <div class="brand-title">LabMonitoring Admin</div>
+            <div class="brand-title">LabMonitoring Dashboard</div>
         </div>
-        <div class="nav-links">
-            <button class="nav-btn active" onclick="switchTab('dashboard')">Live Dashboard</button>
-            <button class="nav-btn" onclick="openImportModal()">📥 Import Masterlist</button>
+        <div class="user-meta" id="header-user-meta" style="display: none;">
+            <span id="user-display"></span>
+            <span id="user-role" class="role-badge"></span>
+            <button class="nav-btn admin-only" onclick="openImportModal()" id="btn-import-nav">📥 Import Masterlist</button>
+            <button class="nav-btn" onclick="logoutAdmin()">Logout</button>
         </div>
     </header>
 
-    <main>
-        <!-- Metric Cards -->
+    <!-- Login Screen -->
+    <div class="login-wrapper" id="view-login">
+        <div class="login-card">
+            <h2 class="login-title">Administrator Login</h2>
+            <p class="login-sub">Sign in to access lab dashboard & management controls.</p>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="login-username" class="form-input" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="login-password" class="form-input" required autocomplete="current-password">
+                </div>
+                <div id="login-error" style="color: var(--accent-red); font-size: 0.85rem; margin-bottom: 1rem; display: none;"></div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard Main Content -->
+    <main id="view-dashboard" style="display: none;">
         <div class="stats-grid">
             <div class="stat-card blue">
                 <div class="stat-label">Registered Computers</div>
@@ -385,7 +184,7 @@
                 <div class="stat-label">Active Sessions</div>
                 <div class="stat-value" id="stat-active-sessions">0</div>
             </div>
-            <div class="stat-card amber">
+            <div class="stat-card">
                 <div class="stat-label">Online Computers</div>
                 <div class="stat-value" id="stat-online-pcs">0</div>
             </div>
@@ -395,34 +194,30 @@
             </div>
         </div>
 
-        <!-- Computer Grid -->
         <div class="section-header">
             <h2 class="section-title">🖥️ Laboratory Workstation Grid</h2>
-            <button class="nav-btn" onclick="fetchDashboardData()">🔄 Refresh Status</button>
+            <button class="nav-btn" onclick="fetchDashboardData()">🔄 Refresh</button>
         </div>
 
-        <div class="computer-grid" id="computer-grid">
-            <!-- Dynamically populated -->
-        </div>
+        <div class="computer-grid" id="computer-grid"></div>
     </main>
 
     <!-- Import Masterlist Modal -->
     <div class="modal-overlay" id="import-modal">
         <div class="modal-card">
-            <h3 class="modal-title">📥 Upload Student Masterlist</h3>
+            <h3 style="margin-bottom: 1rem;">📥 Upload Student Masterlist</h3>
             <form id="import-form" onsubmit="handleImportSubmit(event)">
                 <div class="form-group">
-                    <label class="form-label">Excel File (.xlsx / .xls)</label>
-                    <input type="file" id="import-file" class="form-input" accept=".xlsx,.xls,.csv" required>
+                    <label class="form-label">Excel File (.xlsx ONLY)</label>
+                    <input type="file" id="import-file" class="form-input" accept=".xlsx" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Subject Code</label>
-                    <input type="text" id="import-subject" class="form-input" placeholder="Enter Subject Code" required>
+                    <input type="text" id="import-subject" class="form-input" value="CC 35" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Section Name</label>
-                    <input type="text" id="import-section" class="form-input" placeholder="Enter Year and Section"
-                        required>
+                    <input type="text" id="import-section" class="form-input" value="3A" required>
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn-secondary" onclick="closeImportModal()">Cancel</button>
@@ -434,11 +229,77 @@
 
     <script>
         const API_BASE = '/api/v1';
+        let inMemoryAccessToken = null; // JWT token kept in memory ONLY
+        let currentUserRole = null;
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('login-username').value;
+            const passwordInput = document.getElementById('login-password').value;
+            const errDiv = document.getElementById('login-error');
+            errDiv.style.display = 'none';
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: usernameInput, password: passwordInput })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    errDiv.textContent = data.detail || 'Authentication failed.';
+                    errDiv.style.display = 'block';
+                    return;
+                }
+
+                const data = await res.json();
+                inMemoryAccessToken = data.access_token;
+                currentUserRole = data.role;
+
+                document.getElementById('view-login').style.display = 'none';
+                document.getElementById('view-dashboard').style.display = 'block';
+                document.getElementById('header-user-meta').style.display = 'flex';
+                document.getElementById('user-display').textContent = escapeHTML(data.username);
+                document.getElementById('user-role').textContent = escapeHTML(data.role);
+
+                if (currentUserRole !== 'admin') {
+                    document.getElementById('btn-import-nav').style.display = 'none';
+                } else {
+                    document.getElementById('btn-import-nav').style.display = 'inline-block';
+                }
+
+                fetchDashboardData();
+            } catch (err) {
+                errDiv.textContent = 'Server connection error.';
+                errDiv.style.display = 'block';
+            }
+        }
+
+        function logoutAdmin() {
+            inMemoryAccessToken = null;
+            currentUserRole = null;
+            document.getElementById('view-login').style.display = 'flex';
+            document.getElementById('view-dashboard').style.display = 'none';
+            document.getElementById('header-user-meta').style.display = 'none';
+            document.getElementById('login-form').reset();
+        }
 
         async function fetchDashboardData() {
+            if (!inMemoryAccessToken) return;
+
             try {
-                // Fetch Summary
-                const summaryRes = await fetch(`${API_BASE}/admin/summary`);
+                const headers = { 'Authorization': `Bearer ${inMemoryAccessToken}` };
+
+                const summaryRes = await fetch(`${API_BASE}/admin/summary`, { headers });
+                if (summaryRes.status === 401) { logoutAdmin(); return; }
                 const summary = await summaryRes.json();
 
                 document.getElementById('stat-total-pcs').textContent = summary.total_computers || 0;
@@ -446,13 +307,11 @@
                 document.getElementById('stat-online-pcs').textContent = summary.online_computers || 0;
                 document.getElementById('stat-today-sessions').textContent = summary.today_sessions_count || 0;
 
-                // Fetch Computers List
-                const pcsRes = await fetch(`${API_BASE}/admin/computers`);
+                const pcsRes = await fetch(`${API_BASE}/admin/computers`, { headers });
                 const pcs = await pcsRes.json();
-
                 renderComputerGrid(pcs);
             } catch (err) {
-                console.error("Failed to fetch dashboard data:", err);
+                console.error("Fetch error:", err);
             }
         }
 
@@ -464,24 +323,20 @@
             }
 
             grid.innerHTML = pcs.map(pc => {
-                const statusClass = `status-${pc.status}`;
-                const badgeClass = `badge-${pc.status}`;
                 const hasSession = pc.active_session;
-
                 return `
-                    <div class="pc-card ${statusClass}">
+                    <div class="pc-card status-${escapeHTML(pc.status)}">
                         <div class="pc-header">
-                            <div class="pc-name">${pc.computer_code}</div>
-                            <span class="badge ${badgeClass}">${pc.status.replace('_', ' ')}</span>
+                            <div class="pc-name">${escapeHTML(pc.computer_code)}</div>
+                            <span class="badge">${escapeHTML(pc.status)}</span>
                         </div>
-                        <div class="pc-body">
-                            <div><strong>IP:</strong> ${pc.ip_address || 'N/A'}</div>
-                            <div><strong>Host:</strong> ${pc.hostname || 'N/A'}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">
+                            <div>IP: ${escapeHTML(pc.ip_address || 'N/A')}</div>
+                            <div>Host: ${escapeHTML(pc.hostname || 'N/A')}</div>
                             ${hasSession ? `
-                                <div class="student-info">
-                                    <div><strong>Student:</strong> ${pc.active_session.full_name}</div>
-                                    <div><strong>ID:</strong> ${pc.active_session.student_id_number}</div>
-                                    <div><strong>Program:</strong> ${pc.active_session.program || 'N/A'}</div>
+                                <div style="margin-top:0.5rem; padding-top:0.5rem; border-top:1px dashed var(--border-color); color: var(--text-primary);">
+                                    <div><strong>Student:</strong> ${escapeHTML(hasSession.full_name)}</div>
+                                    <div><strong>ID:</strong> ${escapeHTML(hasSession.student_id_number)}</div>
                                     <button class="btn-danger" onclick="forceLogout(${hasSession.id || 0})">⚠️ Force Logout</button>
                                 </div>
                             ` : '<div style="margin-top:0.5rem; color:var(--text-muted);">No Active Session</div>'}
@@ -491,45 +346,62 @@
             }).join('');
         }
 
-        function openImportModal() {
-            document.getElementById('import-modal').style.display = 'flex';
+        async function forceLogout(sessionId) {
+            const reason = prompt("Enter audit reason for forced logout:");
+            if (!reason || !reason.strip()) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/admin/sessions/force-logout`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${inMemoryAccessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ session_id: sessionId, reason: reason.strip() })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert(data.message);
+                    fetchDashboardData();
+                } else {
+                    alert(data.detail || 'Force logout failed.');
+                }
+            } catch (err) {
+                alert('Connection error.');
+            }
         }
 
-        function closeImportModal() {
-            document.getElementById('import-modal').style.display = 'none';
-        }
+        function openImportModal() { document.getElementById('import-modal').style.display = 'flex'; }
+        function closeImportModal() { document.getElementById('import-modal').style.display = 'none'; }
 
         async function handleImportSubmit(e) {
             e.preventDefault();
             const fileInput = document.getElementById('import-file');
-            const subjectInput = document.getElementById('import-subject');
-            const sectionInput = document.getElementById('import-section');
-
             if (!fileInput.files[0]) return;
 
             const formData = new FormData();
             formData.append('file', fileInput.files[0]);
-            formData.append('subject_code', subjectInput.value);
-            formData.append('section_name', sectionInput.value);
+            formData.append('subject_code', document.getElementById('import-subject').value);
+            formData.append('section_name', document.getElementById('import-section').value);
 
             try {
                 const res = await fetch(`${API_BASE}/import/masterlist`, {
                     method: 'POST',
+                    headers: { 'Authorization': `Bearer ${inMemoryAccessToken}` },
                     body: formData
                 });
                 const data = await res.json();
-                alert(`Import Successful!\nProcessed: ${data.records_processed}\nFailed: ${data.records_failed}\nWarnings: ${data.warnings.length}`);
-                closeImportModal();
-                fetchDashboardData();
+                if (res.ok) {
+                    alert(`Import Successful!\nProcessed: ${data.records_processed}\nFailed: ${data.records_failed}\nWarnings: ${data.warnings.length}`);
+                    closeImportModal();
+                    fetchDashboardData();
+                } else {
+                    alert(data.detail || 'Import failed.');
+                }
             } catch (err) {
-                alert("Import failed. Please check server logs.");
+                alert('Import request failed.');
             }
         }
-
-        // Auto Refresh every 10 seconds
-        fetchDashboardData();
-        setInterval(fetchDashboardData, 10000);
     </script>
 </body>
-
 </html>

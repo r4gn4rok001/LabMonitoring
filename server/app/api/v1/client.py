@@ -1,13 +1,13 @@
-import uuid
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Header, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.models.models import Computer, Laboratory
+from app.core.security import hash_token, generate_device_secret
 from app.schemas.schemas import (
-    ComputerRegisterRequest,
-    ComputerRegisterResponse,
+    ActivateDeviceRequest,
+    ActivateDeviceResponse,
     StudentAuthRequest,
     StudentAuthResponse,
     HeartbeatRequest,
@@ -15,74 +15,90 @@ from app.schemas.schemas import (
     LogoutRequest,
     LogoutResponse,
 )
-from app.services.auth_service import authenticate_student
+from app.services.auth_service import authenticate_student, verify_computer_device_credentials
 from app.services.session_service import process_heartbeat, end_session
 
 router = APIRouter()
 
-@router.post("/register", response_model=ComputerRegisterResponse)
-def register_computer(payload: ComputerRegisterRequest, db: Session = Depends(get_db)):
+@router.post("/activate", response_model=ActivateDeviceResponse)
+def activate_device(payload: ActivateDeviceRequest, db: Session = Depends(get_db)):
     """
-    Registers or retrieves a laboratory computer node by code/MAC, returning a device registration token.
+    Activates a provisioned computer using a one-time administrator-issued activation code,
+    returning a high-entropy device secret ONCE.
     """
-    lab = db.query(Laboratory).filter(Laboratory.lab_code == payload.lab_code).first()
-    if not lab:
-        lab = Laboratory(lab_code=payload.lab_code, lab_name=f"Laboratory {payload.lab_code}")
-        db.add(lab)
-        db.flush()
-
     computer = db.query(Computer).filter(Computer.computer_code == payload.computer_code).first()
-    if not computer:
-        registration_token = f"TOKEN-{uuid.uuid4().hex[:16].upper()}"
-        computer = Computer(
-            lab_id=lab.id,
-            computer_code=payload.computer_code,
-            hostname=payload.hostname,
-            ip_address=payload.ip_address,
-            mac_address=payload.mac_address,
-            registration_token=registration_token,
-            status="online",
-            last_seen_at=datetime.utcnow()
+    if not computer or not computer.activation_code_hash:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid computer code or activation code not provisioned."
         )
-        db.add(computer)
-        db.commit()
-        db.refresh(computer)
-        message = "Computer registered successfully."
-    else:
-        computer.hostname = payload.hostname or computer.hostname
-        computer.ip_address = payload.ip_address or computer.ip_address
-        computer.mac_address = payload.mac_address or computer.mac_address
-        computer.last_seen_at = datetime.utcnow()
-        computer.status = "online"
-        db.commit()
-        message = "Computer registration recognized."
 
-    return ComputerRegisterResponse(
+    if computer.is_activated:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Computer is already activated. Re-registration requires administrator reprovisioning."
+        )
+
+    if computer.activation_code_expires_at and computer.activation_code_expires_at < datetime.utcnow():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Activation code has expired. Request a new activation code from the administrator."
+        )
+
+    incoming_hash = hash_token(payload.activation_code)
+    if incoming_hash != computer.activation_code_hash:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid activation code."
+        )
+
+    # Generate High-Entropy Device Secret
+    device_secret = generate_device_secret()
+    computer.device_secret_hash = hash_token(device_secret)
+    computer.is_activated = True
+    computer.activation_code_hash = None  # Burn activation code immediately
+    computer.activation_code_expires_at = None
+    computer.hostname = payload.hostname or computer.hostname
+    computer.ip_address = payload.ip_address or computer.ip_address
+    computer.mac_address = payload.mac_address or computer.mac_address
+    computer.status = "online"
+    computer.last_seen_at = datetime.utcnow()
+
+    db.commit()
+
+    return ActivateDeviceResponse(
         success=True,
-        registration_token=computer.registration_token,
-        computer_id=computer.id,
-        status=computer.status,
-        message=message
+        computer_code=computer.computer_code,
+        device_secret=device_secret,
+        message="Computer device successfully activated."
     )
 
 @router.post("/authenticate", response_model=StudentAuthResponse)
-def authenticate(payload: StudentAuthRequest, db: Session = Depends(get_db)):
+def authenticate(
+    payload: StudentAuthRequest,
+    x_computer_code: str = Header(..., alias="X-Computer-Code"),
+    x_device_secret: str = Header(..., alias="X-Device-Secret"),
+    db: Session = Depends(get_db)
+):
     """
-    Authenticates a student using Student ID and PIN for a registered laboratory computer.
+    Authenticates a student ID & PIN on a device-authenticated laboratory computer.
     """
+    computer = verify_computer_device_credentials(db, x_computer_code, x_device_secret)
+    if not computer:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Device authentication failed. Invalid computer code or device secret."
+        )
+
     success, message, session_token, student = authenticate_student(
         db=db,
         student_id_number=payload.student_id_number,
         pin=payload.pin,
-        computer_code=payload.computer_code,
-        registration_token=payload.registration_token
+        computer=computer
     )
 
     if not success:
-        return StudentAuthResponse(
-            success=False,
-            message=message
-        )
+        return StudentAuthResponse(success=False, message=message)
 
     return StudentAuthResponse(
         success=True,
@@ -94,17 +110,28 @@ def authenticate(payload: StudentAuthRequest, db: Session = Depends(get_db)):
     )
 
 @router.post("/heartbeat", response_model=HeartbeatResponse)
-def heartbeat(payload: HeartbeatRequest, db: Session = Depends(get_db)):
+def heartbeat(
+    payload: HeartbeatRequest,
+    x_computer_code: str = Header(..., alias="X-Computer-Code"),
+    x_device_secret: str = Header(..., alias="X-Device-Secret"),
+    db: Session = Depends(get_db)
+):
     """
-    Processes periodic computer ping (30-60s) with hardware usage telemetry and session validity check.
+    Processes computer telemetry ping (30-60s) and updates the Computer record in-place.
     """
+    computer = verify_computer_device_credentials(db, x_computer_code, x_device_secret)
+    if not computer:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Device authentication failed."
+        )
+
     acknowledged, session_valid, force_logout, message = process_heartbeat(
         db=db,
-        computer_code=payload.computer_code,
-        registration_token=payload.registration_token,
+        computer=computer,
         session_token=payload.session_token,
-        cpu_usage=payload.cpu_usage,
-        ram_usage=payload.ram_usage
+        cpu_usage=payload.cpu_usage or 0.0,
+        ram_usage=payload.ram_usage or 0.0
     )
 
     return HeartbeatResponse(
@@ -116,9 +143,26 @@ def heartbeat(payload: HeartbeatRequest, db: Session = Depends(get_db)):
     )
 
 @router.post("/logout", response_model=LogoutResponse)
-def logout(payload: LogoutRequest, db: Session = Depends(get_db)):
+def logout(
+    payload: LogoutRequest,
+    x_computer_code: str = Header(..., alias="X-Computer-Code"),
+    x_device_secret: str = Header(..., alias="X-Device-Secret"),
+    db: Session = Depends(get_db)
+):
     """
-    Ends an active laboratory student session.
+    Ends an active laboratory student session on an authenticated device.
     """
-    success, message = end_session(db=db, session_token=payload.session_token, reason=payload.reason or "student_logout")
+    computer = verify_computer_device_credentials(db, x_computer_code, x_device_secret)
+    if not computer:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Device authentication failed."
+        )
+
+    success, message = end_session(
+        db=db,
+        computer=computer,
+        session_token=payload.session_token,
+        reason=payload.reason or "student_logout"
+    )
     return LogoutResponse(success=success, message=message)

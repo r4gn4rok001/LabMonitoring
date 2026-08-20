@@ -1,28 +1,36 @@
 from typing import Optional, List, Any
 from datetime import datetime, date
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 
-# --- Client Schemas ---
+# --- Client & Device Provisioning Schemas ---
 
-class ComputerRegisterRequest(BaseModel):
+class ProvisionComputerRequest(BaseModel):
     computer_code: str = Field(..., json_schema_extra={"example": "LAB01-PC01"})
+    lab_code: str = Field("LAB-01", json_schema_extra={"example": "LAB-01"})
+
+class ProvisionComputerResponse(BaseModel):
+    success: bool
+    computer_code: str
+    activation_code: str  # Plaintext code returned ONCE
+    expires_at: datetime
+    message: str
+
+class ActivateDeviceRequest(BaseModel):
+    computer_code: str = Field(..., json_schema_extra={"example": "LAB01-PC01"})
+    activation_code: str = Field(..., json_schema_extra={"example": "token-123456"})
     hostname: Optional[str] = Field(None, json_schema_extra={"example": "DESKTOP-LAB1-01"})
     ip_address: Optional[str] = Field(None, json_schema_extra={"example": "192.168.1.101"})
     mac_address: Optional[str] = Field(None, json_schema_extra={"example": "00:1B:44:11:3A:B7"})
-    lab_code: str = Field("LAB-01", json_schema_extra={"example": "LAB-01"})
 
-class ComputerRegisterResponse(BaseModel):
+class ActivateDeviceResponse(BaseModel):
     success: bool
-    registration_token: str
-    computer_id: int
-    status: str
+    computer_code: str
+    device_secret: str  # Plaintext secret returned ONCE
     message: str
 
 class StudentAuthRequest(BaseModel):
     student_id_number: str = Field(..., json_schema_extra={"example": "2023-00123"})
     pin: str = Field(..., json_schema_extra={"example": "1234"})
-    computer_code: str = Field(..., json_schema_extra={"example": "LAB01-PC01"})
-    registration_token: str = Field(..., json_schema_extra={"example": "token-xyz"})
 
 class StudentAuthResponse(BaseModel):
     success: bool
@@ -33,11 +41,16 @@ class StudentAuthResponse(BaseModel):
     year_level: Optional[int] = None
 
 class HeartbeatRequest(BaseModel):
-    computer_code: str
-    registration_token: str
     session_token: Optional[str] = None
     cpu_usage: Optional[float] = 0.0
     ram_usage: Optional[float] = 0.0
+
+    @field_validator('cpu_usage', 'ram_usage')
+
+    def check_bounds(cls, v):
+        if v is not None and (v < 0.0 or v > 100.0):
+            raise ValueError("Telemetry values must be percentage between 0.0 and 100.0")
+        return v
 
 class HeartbeatResponse(BaseModel):
     acknowledged: bool
@@ -66,14 +79,8 @@ class AdminLoginResponse(BaseModel):
     username: str
     role: str
 
-class StudentCreateRequest(BaseModel):
-    student_id_number: str
-    full_name: str
-    program_code: str
-    year_level: int
-    birthdate: Optional[date] = None
-    pin: Optional[str] = None
-    is_transfer_student: bool = False
+class StudentSetPinRequest(BaseModel):
+    pin: str = Field(..., min_length=4, json_schema_extra={"example": "5678"})
 
 class StudentResponse(BaseModel):
     id: int
@@ -83,6 +90,7 @@ class StudentResponse(BaseModel):
     year_level: int
     is_active: bool
     is_transfer_student: bool
+    has_pin: bool = False
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -97,7 +105,7 @@ class DashboardSummaryResponse(BaseModel):
 
 class ForceLogoutRequest(BaseModel):
     session_id: int
-    reason: str = "Admin forced logout"
+    reason: str = Field(..., min_length=1, json_schema_extra={"example": "Class ended by supervisor"})
 
 class ImportReportResponse(BaseModel):
     batch_id: int

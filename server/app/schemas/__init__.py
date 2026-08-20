@@ -1,6 +1,8 @@
 from app.schemas.schemas import (
-    ComputerRegisterRequest,
-    ComputerRegisterResponse,
+    ProvisionComputerRequest,
+    ProvisionComputerResponse,
+    ActivateDeviceRequest,
+    ActivateDeviceResponse,
     StudentAuthRequest,
     StudentAuthResponse,
     HeartbeatRequest,
@@ -9,7 +11,7 @@ from app.schemas.schemas import (
     LogoutResponse,
     AdminLoginRequest,
     AdminLoginResponse,
-    StudentCreateRequest,
+    StudentSetPinRequest,
     StudentResponse,
     DashboardSummaryResponse,
     ForceLogoutRequest,
@@ -17,8 +19,10 @@ from app.schemas.schemas import (
 )
 
 __all__ = [
-    "ComputerRegisterRequest",
-    "ComputerRegisterResponse",
+    "ProvisionComputerRequest",
+    "ProvisionComputerResponse",
+    "ActivateDeviceRequest",
+    "ActivateDeviceResponse",
     "StudentAuthRequest",
     "StudentAuthResponse",
     "HeartbeatRequest",
@@ -27,7 +31,7 @@ __all__ = [
     "LogoutResponse",
     "AdminLoginRequest",
     "AdminLoginResponse",
-    "StudentCreateRequest",
+    "StudentSetPinRequest",
     "StudentResponse",
     "DashboardSummaryResponse",
     "ForceLogoutRequest",
