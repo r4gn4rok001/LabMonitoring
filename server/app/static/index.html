@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LabMonitoring - Central Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --bg-card-hover: rgba(51, 65, 85, 0.8);
+            --accent-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --text-primary: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(34, 197, 94, 0.1) 0px, transparent 50%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-blue), #0284c7);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .brand-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .stat-card.green .stat-value {
+            color: var(--accent-green);
+        }
+
+        .stat-card.blue .stat-value {
+            color: var(--accent-blue);
+        }
+
+        .stat-card.amber .stat-value {
+            color: var(--accent-amber);
+        }
+
+        /* Content Sections */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        /* Computer Grid */
+        .computer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .pc-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .pc-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .pc-card.status-online::before {
+            background-color: var(--accent-blue);
+        }
+
+        .pc-card.status-in_session::before {
+            background-color: var(--accent-green);
+        }
+
+        .pc-card.status-offline::before {
+            background-color: var(--accent-red);
+        }
+
+        .pc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .pc-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .badge-online {
+            background: rgba(56, 189, 248, 0.2);
+            color: var(--accent-blue);
+        }
+
+        .badge-in_session {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--accent-green);
+        }
+
+        .badge-offline {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+        }
+
+        .pc-body {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .student-info {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 0.75rem;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-danger:hover {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        /* Modal & Form Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        .modal-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.65rem 0.85rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            border: none;
+            color: #0f172a;
+            font-weight: 600;
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon">🖥️</div>
+            <div class="brand-title">LabMonitoring Admin</div>
+        </div>
+        <div class="nav-links">
+            <button class="nav-btn active" onclick="switchTab('dashboard')">Live Dashboard</button>
+            <button class="nav-btn" onclick="openImportModal()">📥 Import Masterlist</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Metric Cards -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-label">Registered Computers</div>
+                <div class="stat-value" id="stat-total-pcs">0</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-label">Active Sessions</div>
+                <div class="stat-value" id="stat-active-sessions">0</div>
+            </div>
+            <div class="stat-card amber">
+                <div class="stat-label">Online Computers</div>
+                <div class="stat-value" id="stat-online-pcs">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Today's Sessions</div>
+                <div class="stat-value" id="stat-today-sessions">0</div>
+            </div>
+        </div>
+
+        <!-- Computer Grid -->
+        <div class="section-header">
+            <h2 class="section-title">🖥️ Laboratory Workstation Grid</h2>
+            <button class="nav-btn" onclick="fetchDashboardData()">🔄 Refresh Status</button>
+        </div>
+
+        <div class="computer-grid" id="computer-grid">
+            <!-- Dynamically populated -->
+        </div>
+    </main>
+
+    <!-- Import Masterlist Modal -->
+    <div class="modal-overlay" id="import-modal">
+        <div class="modal-card">
+            <h3 class="modal-title">📥 Upload Student Masterlist</h3>
+            <form id="import-form" onsubmit="handleImportSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label">Excel File (.xlsx / .xls)</label>
+                    <input type="file" id="import-file" class="form-input" accept=".xlsx,.xls,.csv" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Subject Code</label>
+                    <input type="text" id="import-subject" class="form-input" placeholder="Enter Subject Code" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Section Name</label>
+                    <input type="text" id="import-section" class="form-input" placeholder="Enter Year and Section"
+                        required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeImportModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Upload & Import</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/v1';
+
+        async function fetchDashboardData() {
+            try {
+                // Fetch Summary
+                const summaryRes = await fetch(`${API_BASE}/admin/summary`);
+                const summary = await summaryRes.json();
+
+                document.getElementById('stat-total-pcs').textContent = summary.total_computers || 0;
+                document.getElementById('stat-active-sessions').textContent = summary.active_sessions || 0;
+                document.getElementById('stat-online-pcs').textContent = summary.online_computers || 0;
+                document.getElementById('stat-today-sessions').textContent = summary.today_sessions_count || 0;
+
+                // Fetch Computers List
+                const pcsRes = await fetch(`${API_BASE}/admin/computers`);
+                const pcs = await pcsRes.json();
+
+                renderComputerGrid(pcs);
+            } catch (err) {
+                console.error("Failed to fetch dashboard data:", err);
+            }
+        }
+
+        function renderComputerGrid(pcs) {
+            const grid = document.getElementById('computer-grid');
+            if (!pcs || pcs.length === 0) {
+                grid.innerHTML = '<p style="color: var(--text-muted); grid-column: 1/-1;">No laboratory computers registered yet.</p>';
+                return;
+            }
+
+            grid.innerHTML = pcs.map(pc => {
+                const statusClass = `status-${pc.status}`;
+                const badgeClass = `badge-${pc.status}`;
+                const hasSession = pc.active_session;
+
+                return `
+                    <div class="pc-card ${statusClass}">
+                        <div class="pc-header">
+                            <div class="pc-name">${pc.computer_code}</div>
+                            <span class="badge ${badgeClass}">${pc.status.replace('_', ' ')}</span>
+                        </div>
+                        <div class="pc-body">
+                            <div><strong>IP:</strong> ${pc.ip_address || 'N/A'}</div>
+                            <div><strong>Host:</strong> ${pc.hostname || 'N/A'}</div>
+                            ${hasSession ? `
+                                <div class="student-info">
+                                    <div><strong>Student:</strong> ${pc.active_session.full_name}</div>
+                                    <div><strong>ID:</strong> ${pc.active_session.student_id_number}</div>
+                                    <div><strong>Program:</strong> ${pc.active_session.program || 'N/A'}</div>
+                                    <button class="btn-danger" onclick="forceLogout(${hasSession.id || 0})">⚠️ Force Logout</button>
+                                </div>
+                            ` : '<div style="margin-top:0.5rem; color:var(--text-muted);">No Active Session</div>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openImportModal() {
+            document.getElementById('import-modal').style.display = 'flex';
+        }
+
+        function closeImportModal() {
+            document.getElementById('import-modal').style.display = 'none';
+        }
+
+        async function handleImportSubmit(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('import-file');
+            const subjectInput = document.getElementById('import-subject');
+            const sectionInput = document.getElementById('import-section');
+
+            if (!fileInput.files[0]) return;
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('subject_code', subjectInput.value);
+            formData.append('section_name', sectionInput.value);
+
+            try {
+                const res = await fetch(`${API_BASE}/import/masterlist`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                alert(`Import Successful!\nProcessed: ${data.records_processed}\nFailed: ${data.records_failed}\nWarnings: ${data.warnings.length}`);
+                closeImportModal();
+                fetchDashboardData();
+            } catch (err) {
+                alert("Import failed. Please check server logs.");
+            }
+        }
+
+        // Auto Refresh every 10 seconds
+        fetchDashboardData();
+        setInterval(fetchDashboardData, 10000);
+    </script>
+</body>
+
+</html>
